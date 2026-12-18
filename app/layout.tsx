@@ -3,6 +3,7 @@ import { Roboto } from "next/font/google";
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter';
 import ThemeRegistry from './theme-provider';
 import { AuthProvider } from '@/context/AuthContext';
+import { Analytics } from '@vercel/analytics/next';
 import "./globals.css";
 
 const roboto = Roboto({
@@ -37,6 +38,7 @@ export default function RootLayout({
             </AuthProvider>
           </ThemeRegistry>
         </AppRouterCacheProvider>
+        <Analytics />
       </body>
     </html>
   );
