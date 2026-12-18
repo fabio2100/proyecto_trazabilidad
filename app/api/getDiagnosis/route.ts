@@ -25,6 +25,7 @@ interface DiagnosisRow {
   notasTecnicoId: string | null;
   notasTecnicoCuerpo: string | null;
   notasTecnicoImagenes: string[];
+  pedidoMedicoUrl: string | null;
 }
 
 export async function GET(request: NextRequest) {
@@ -45,10 +46,12 @@ export async function GET(request: NextRequest) {
           p.email AS "patientEmail", p.telefono AS "patientTelefono", p."fechaNacimiento" AS "patientFechaNacimiento",
         u.name AS "creatorName",
               d.diagnosis, d.material, d."profesionalSolicitante", d."biopsasPrevias", d."createdAt",
+              d."pedidoMedicoUrl",
             i.id AS "informeId", i.diagnostico AS "informeCuerpo",
               i.microscopia AS "informeMicroscopia", i.macroscopia AS "informeMacroscopia",
               n.id AS "notasTecnicoId", n.cuerpo AS "notasTecnicoCuerpo",
-              COALESCE(n.imagenes, ARRAY[]::TEXT[]) AS "notasTecnicoImagenes"
+              COALESCE(n.imagenes, ARRAY[]::TEXT[]) AS "notasTecnicoImagenes",
+              d."pedidoMedicoUrl"
        FROM "Diagnosis" d
        LEFT JOIN "Patients" p ON d."patientId" = p.dni
       LEFT JOIN "Users" u ON d."userId" = u.id

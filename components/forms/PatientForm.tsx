@@ -181,6 +181,10 @@ export default function PatientForm({
   const [patientFound, setPatientFound] = useState<boolean>(false);
   const [patientEditable, setPatientEditable] =
     useState<boolean>(false);
+  const [pedidoMedicoUrl, setPedidoMedicoUrl] =
+    useState<string>('');
+  const [uploadingPedidoMedico, setUploadingPedidoMedico] =
+    useState<boolean>(false);
 
   const isFormLocked = patientFound && !patientEditable;
 
@@ -202,6 +206,8 @@ export default function PatientForm({
     setEmail('');
     setPatientFound(false);
     setPatientEditable(false);
+    setPedidoMedicoUrl('');
+    setUploadingPedidoMedico(false);
   }, [resolvedInitialData]);
 
   const fetchPatientDataByDni = async (
@@ -550,6 +556,60 @@ export default function PatientForm({
     void fetchPatientDataByEmail(emailValue);
   };
 
+  const handleUploadPedidoMedico = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+
+    if (!file) return;
+
+    setErrorMessage('');
+
+    const allowedTypes = [
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+      'image/gif',
+      'application/pdf',
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      setErrorMessage('Formato no soportado. Use JPG, PNG, WEBP, GIF o PDF.');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setErrorMessage('El pedido médico supera el máximo de 5MB.');
+      return;
+    }
+
+    try {
+      setUploadingPedidoMedico(true);
+      const formDataUpload = new FormData();
+      formDataUpload.append('file', file);
+
+      const response = await fetch('/api/pedido-medico-upload', {
+        method: 'POST',
+        body: formDataUpload,
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.ok || !data.url) {
+        setErrorMessage(data.message ?? 'No se pudo subir el pedido médico.');
+        return;
+      }
+
+      setPedidoMedicoUrl(data.url);
+      setSuccessMessage('Pedido médico cargado correctamente.');
+    } catch {
+      setErrorMessage('Error de red al subir el pedido médico.');
+    } finally {
+      setUploadingPedidoMedico(false);
+    }
+  };
+
   const requiredFields: Array<ValidatableFieldName> = [
     'apellido',
     'nombre',
@@ -618,6 +678,8 @@ export default function PatientForm({
     setSuccessMessage('');
     setErrorMessage('');
     setEmail('');
+    setPedidoMedicoUrl('');
+    setUploadingPedidoMedico(false);
   };
 
   const handleSubmit = async (
@@ -691,6 +753,7 @@ export default function PatientForm({
             formData.biopsiasPrevias === 'Si'
               ? formData.estudioPrevioFecha
               : '',
+          pedidoMedicoUrl,
         };
 
         const { diagnosisId, sampleCode } =
@@ -742,6 +805,8 @@ export default function PatientForm({
         setErrors({});
         setTouched({});
         setEmail('');
+        setPedidoMedicoUrl('');
+        setUploadingPedidoMedico(false);
 
         setSuccessMessage(
           'Diagnóstico guardado y PDF generado correctamente.',
@@ -1156,6 +1221,137 @@ export default function PatientForm({
                 rows={3}
               />
             </Box>
+          </Box>
+        </Box>
+
+        {/* Carga de pedido médico */}
+        <Box
+          component="fieldset"
+          sx={{
+            border: '1px solid',
+            borderColor: 'divider',
+            borderRadius: 1,
+            p: 2,
+            mb: 3,
+          }}
+        >
+          <Box
+            component="legend"
+            sx={{ px: 1, fontWeight: 'bold' }}
+          >
+            Carga de pedido médico
+          </Box>
+
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: {
+                xs: '1fr',
+                sm: '1fr 1fr',
+              },
+              gap: 2,
+            }}
+          >
+            <Box>
+              <Button
+                variant="outlined"
+                component="label"
+                fullWidth
+                disabled={isFormLocked}
+              >
+                {uploadingPedidoMedico
+                  ? 'Cargando...'
+                  : 'Subir pedido médico'}
+
+                <input
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.webp,.gif,.pdf"
+                  onChange={handleUploadPedidoMedico}
+                  hidden
+                />
+              </Button>
+            </Box>
+
+            {pedidoMedicoUrl && (
+              <Box
+                sx={{
+                  gridColumn: {
+                    xs: '1',
+                    sm: '1 / -1',
+                  },
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1,
+                }}
+              >
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  noWrap
+                  sx={{ flex: 1 }}
+                >
+                  {pedidoMedicoUrl}
+                </Typography>
+
+                <Button
+                  variant="contained"
+                  color="primary"
+                  size="small"
+                  onClick={() => {
+                    window.open(
+                      pedidoMedicoUrl,
+                      '_blank',
+                      'noopener,noreferrer',
+                    );
+                  }}
+                >
+                  Ver
+                </Button>
+              </Box>
+            )}
+          </Box>
+
+          <Box
+            sx={{
+              gridColumn: {
+                xs: '1',
+                sm: '1 / -1',
+              },
+            }}
+          >
+            <Typography variant="subtitle2" sx={{ mb: 1 }}>
+              Pedido médico
+            </Typography>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+              <Button
+                variant="outlined"
+                component="label"
+                disabled={uploadingPedidoMedico || mode === 'edit'}
+              >
+                {uploadingPedidoMedico ? 'Subiendo...' : 'Agregar pedido médico'}
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif,application/pdf"
+                  hidden
+                  onChange={handleUploadPedidoMedico}
+                />
+              </Button>
+              {pedidoMedicoUrl && (
+                <Typography
+                  component="a"
+                  href={pedidoMedicoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="body2"
+                  sx={{ wordBreak: 'break-all' }}
+                >
+                  Pedido cargado
+                </Typography>
+              )}
+            </Box>
+            <Typography variant="caption" display="block" sx={{ mt: 1 }}>
+              Formatos permitidos: JPG, PNG, WEBP, GIF o PDF. Tamaño máximo: 5MB.
+            </Typography>
           </Box>
         </Box>
 

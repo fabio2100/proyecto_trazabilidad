@@ -66,6 +66,7 @@ model Diagnosis {
   profesionalSolicitante String
   biopsasPrevias          Boolean
   estudioPrevioFecha      DateTime?
+  pedidoMedicoUrl         String?
   createdAt               DateTime @default(now())
   eliminado               Boolean  @default(false)
 

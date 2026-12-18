@@ -2,6 +2,7 @@
 
 import { useEffect, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import Image from 'next/image';
 import {
   Alert,
   Container,
@@ -74,9 +75,27 @@ function LoginContent() {
     <Container maxWidth="sm">
       <Box sx={{ my: 8, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         <Paper elevation={3} sx={{ p: 4, width: '100%' }}>
-          <Typography variant="h4" component="h1" gutterBottom sx={{ mb: 1 }}>
-            Acceso al Sistema
-          </Typography>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 2,
+              mb: 1,
+            }}
+          >
+            <Typography variant="h4" component="h1">
+              Acceso al Sistema
+            </Typography>
+            <Image
+              src="/logo_microscopia.svg"
+              alt="Microscopia - Óptica y Electrónica"
+              width={1373}
+              height={1146}
+              style={{ width: 72, height: '72px', objectFit: 'contain' }}
+              priority
+            />
+          </Box>
           <Typography variant="body2" color="textSecondary" sx={{ mb: 3 }}>
             Ingrese sus credenciales para continuar.
           </Typography>

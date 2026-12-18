@@ -39,6 +39,7 @@ interface DiagnosisData {
   informeCuerpo: string | null;
   informeMicroscopia: string | null;
   informeMacroscopia: string | null;
+  pedidoMedicoUrl: string | null;
 }
 
 export default function InformesByDiagnosisPage() {
@@ -304,6 +305,25 @@ export default function InformesByDiagnosisPage() {
                 ) : (
                   <Typography variant="body2">Sin notas del técnico registradas.</Typography>
                 )}
+              </Stack>
+            </Paper>
+          )}
+
+          {diagnosisData?.pedidoMedicoUrl && (
+            <Paper variant="outlined" sx={{ p: 2, backgroundColor: 'background.default' }}>
+              <Stack spacing={1}>
+                <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+                  Pedido médico
+                </Typography>
+                <Button
+                  variant="outlined"
+                  component="a"
+                  href={diagnosisData.pedidoMedicoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Descargar pedido médico
+                </Button>
               </Stack>
             </Paper>
           )}

@@ -35,4 +35,5 @@ export interface GuardarPacienteDto {
   obraSocialFamas: string;
   biopsiasPrevias: string;
   estudioPrevioFecha?: string;
+  pedidoMedicoUrl?: string;
 }

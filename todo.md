@@ -5,7 +5,7 @@
 * bajo: Agregar fechas informes, agregar ordenar la tabla, paginación
 * Bajo: Ver tiempo de validez de cookie y sesion
 * En informe mostrar campos con informacion solamente
-* Agregar pedido medico
+* Pedido medico: Eliminar uno de los dos botones, mostrar debajo de informacion de paciente para notas tecnico e informe
 * checkbox cusficq
 * Orden informe => macro, micro, diagnostico
 * Macro tambien editable por tecnico

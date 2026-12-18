@@ -24,11 +24,13 @@ function PdfViewerContent() {
   const useDiagnosisId = searchParams.get('useDiagnosisId') === 'true';
 
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [pedidoMedicoUrl, setPedidoMedicoUrl] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string>('');
   const [pdfBlob, setPdfBlob] = useState<Blob | null>(null);
 
   useEffect(() => {
+    let generatedUrl: string | null = null;
     const loadPdf = async () => {
       setIsLoading(true);
       setErrorMessage('');
@@ -70,6 +72,7 @@ function PdfViewerContent() {
         setPdfBlob(blob);
 
         const url = URL.createObjectURL(blob);
+        generatedUrl = url;
         setPdfUrl(url);
       } catch (error) {
         console.error('Error al cargar PDF:', error);
@@ -87,10 +90,28 @@ function PdfViewerContent() {
 
     // Limpiar URL al desmontar
     return () => {
-      if (pdfUrl) {
-        URL.revokeObjectURL(pdfUrl);
+      if (generatedUrl) {
+        URL.revokeObjectURL(generatedUrl);
       }
     };
+  }, [idInforme, onlyDiagnosis, useDiagnosisId]);
+
+  useEffect(() => {
+    if (!idInforme) {
+      setPedidoMedicoUrl(null);
+      return;
+    }
+
+    const params = onlyDiagnosis || useDiagnosisId
+      ? `diagnosisId=${encodeURIComponent(idInforme)}`
+      : `informeId=${encodeURIComponent(idInforme)}`;
+
+    fetch(`/api/getPedidoMedico?${params}`)
+      .then((res) => res.json())
+      .then((json) => {
+        setPedidoMedicoUrl(json.ok ? json.pedidoMedicoUrl : null);
+      })
+      .catch(() => setPedidoMedicoUrl(null));
   }, [idInforme, onlyDiagnosis, useDiagnosisId]);
 
   const handleDownloadPdf = () => {
@@ -116,15 +137,28 @@ function PdfViewerContent() {
               {onlyDiagnosis ? 'Visualizador de Diagnóstico' : 'Visualizador de Informe'}
             </Typography>
           </Box>
-          <Button
-            variant="contained"
-            color="primary"
-            startIcon={<FileDownloadIcon />}
-            onClick={handleDownloadPdf}
-            disabled={!pdfUrl}
-          >
-            Descargar PDF
-          </Button>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            {pedidoMedicoUrl && (
+              <Button
+                variant="outlined"
+                component="a"
+                href={pedidoMedicoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Pedido médico
+              </Button>
+            )}
+            <Button
+              variant="contained"
+              color="primary"
+              startIcon={<FileDownloadIcon />}
+              onClick={handleDownloadPdf}
+              disabled={!pdfUrl}
+            >
+              Descargar PDF
+            </Button>
+          </Box>
         </Box>
 
         {isLoading && (
