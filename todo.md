@@ -4,4 +4,14 @@
 * Bajo: Fix warning The "middleware" file convention is deprecated. Please use "proxy" instead. 
 * bajo: Agregar fechas informes, agregar ordenar la tabla, paginación
 * Bajo: Ver tiempo de validez de cookie y sesion
-* Urgente: Escaner cuando es tecnico, mostrar editar notas del tecnico
+* En informe mostrar campos con informacion solamente
+* Agregar pedido medico
+* checkbox cusficq
+* Orden informe => macro, micro, diagnostico
+* Macro tambien editable por tecnico
+* En informe, biopsia previa y observaciones no debe ser visible
+* Logos en informe, cusfiq solo si check esta activado 
+* En informe, fecha y nombre de informante debe estar al final. 
+* Permitir subir firmas ? 
+* Informe preliminar y finalizado 
+* 

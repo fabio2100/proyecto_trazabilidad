@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 import AppBar from '@mui/material/AppBar';
 import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
@@ -20,6 +21,14 @@ export default function AppTopBar() {
   return (
     <AppBar position="fixed" color="primary" sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}>
       <Toolbar>
+        <Image
+          src="/logo_microscopia.svg"
+          alt="Logo de Microscopía Óptica Electrónica"
+          width={58}
+          height={48}
+          unoptimized
+          style={{ objectFit: 'contain', marginRight: 12 }}
+        />
         <Typography variant="h6" noWrap component="div">
           Trazabilidad de Muestras Patológicas
         </Typography>

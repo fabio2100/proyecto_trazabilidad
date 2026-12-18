@@ -30,20 +30,20 @@ export async function POST(request: NextRequest) {
 
   try {
     const supabaseUrl = process.env.SUPABASE_URL;
-    const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const supabaseSecretKey = process.env.SUPABASE_SECRET_KEY;
     const supabaseBucket = process.env.SUPABASE_STORAGE_BUCKET ?? 'notas-tecnico';
 
-    if (!supabaseUrl || !supabaseServiceRoleKey) {
+    if (!supabaseUrl || !supabaseSecretKey) {
       return NextResponse.json(
         {
           ok: false,
-          message: 'Falta configuración de Supabase (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY).',
+          message: 'Falta configuración de Supabase (SUPABASE_URL / SUPABASE_SECRET_KEY).',
         },
         { status: 500 },
       );
     }
 
-    const supabase = createClient(supabaseUrl, supabaseServiceRoleKey, {
+    const supabase = createClient(supabaseUrl, supabaseSecretKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 

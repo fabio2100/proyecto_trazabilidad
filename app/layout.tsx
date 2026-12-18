@@ -15,11 +15,10 @@ const roboto = Roboto({
 export const metadata: Metadata = {
   title: "Aplicación de Trazabilidad de Muestras Patológicas",
   description: "Sistema de trazabilidad para muestras patológicas",
-  icons: [
-    { url: '/logo.svg', type: 'image/svg+xml' },
-    { url: '/logo.png', type: 'image/png' },
-    { url: '/logo.jpeg', type: 'image/jpeg' },
-  ],
+  icons: {
+    icon: '/logo_microscopia.svg',
+    shortcut: '/logo_microscopia.svg',
+  },
 };
 
 export default function RootLayout({
