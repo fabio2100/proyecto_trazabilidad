@@ -7,7 +7,6 @@
 * En informe mostrar campos con informacion solamente
 * Pedido medico: Eliminar uno de los dos botones, mostrar debajo de informacion de paciente para notas tecnico e informe
 * checkbox cusficq
-* Orden informe => macro, micro, diagnostico
 * Macro tambien editable por tecnico
 * En informe, biopsia previa y observaciones no debe ser visible
 * Logos en informe, cusfiq solo si check esta activado 

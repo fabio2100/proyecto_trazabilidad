@@ -156,11 +156,11 @@ async function toPdfBuffer(data: InformeJoinRow): Promise<Buffer> {
   drawLine(`Fecha del informe: ${formatDateOnly(data.informeCreatedAt)}`);
   drawLine(`Creado por: ${data.informeCreatorName ?? 'No disponible'}`);
   y -= 2;
-  drawLine('Microscopía:', 13, true);
-  drawParagraph(data.informeMicroscopia || '');
-  y -= 2;
   drawLine('Macroscopía:', 13, true);
   drawParagraph(data.informeMacroscopia || '');
+  y -= 2;
+  drawLine('Microscopía:', 13, true);
+  drawParagraph(data.informeMicroscopia || '');
   y -= 2;
   drawLine('Diagnóstico:', 13, true);
   drawParagraph(data.informeCuerpo || '');

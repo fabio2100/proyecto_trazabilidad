@@ -329,17 +329,6 @@ export default function InformesByDiagnosisPage() {
           )}
 
           <TextField
-            id="microscopia"
-            label="Microscopía"
-            multiline
-            minRows={6}
-            value={microscopia}
-            onChange={(e) => setMicroscopia(e.target.value)}
-            placeholder="Escriba aquí la microscopía..."
-            fullWidth
-          />
-
-          <TextField
             id="macroscopia"
             label="Macroscopía"
             multiline
@@ -347,6 +336,17 @@ export default function InformesByDiagnosisPage() {
             value={macroscopia}
             onChange={(e) => setMacroscopia(e.target.value)}
             placeholder="Escriba aquí la macroscopía..."
+            fullWidth
+          />
+
+          <TextField
+            id="microscopia"
+            label="Microscopía"
+            multiline
+            minRows={6}
+            value={microscopia}
+            onChange={(e) => setMicroscopia(e.target.value)}
+            placeholder="Escriba aquí la microscopía..."
             fullWidth
           />
 
