@@ -88,7 +88,7 @@ export async function GET(request: Request) {
               p.apellido AS "patientApellido",
               d."profesionalSolicitante",
               d."sampleCode",
-              (i.id IS NOT NULL) AS "hasInforme",
+              (i.id IS NOT NULL AND i.estado = 'FINALIZADO' AND i.eliminado = false) AS "hasInforme",
               i.id AS "informeId",
               ${notasSelect}
        FROM "Diagnosis" d

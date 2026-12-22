@@ -22,6 +22,7 @@ interface DiagnosisRow {
   informeCuerpo: string | null;
   informeMicroscopia: string | null;
   informeMacroscopia: string | null;
+  informeEstado: 'BORRADOR' | 'FINALIZADO' | null;
   notasTecnicoId: string | null;
   notasTecnicoCuerpo: string | null;
   notasTecnicoImagenes: string[];
@@ -48,7 +49,7 @@ export async function GET(request: NextRequest) {
               d.diagnosis, d.material, d."profesionalSolicitante", d."biopsasPrevias", d."createdAt",
               d."pedidoMedicoUrl",
             i.id AS "informeId", i.diagnostico AS "informeCuerpo",
-              i.microscopia AS "informeMicroscopia", i.macroscopia AS "informeMacroscopia",
+              i.microscopia AS "informeMicroscopia", i.macroscopia AS "informeMacroscopia", i.estado AS "informeEstado",
               n.id AS "notasTecnicoId", n.cuerpo AS "notasTecnicoCuerpo",
               COALESCE(n.imagenes, ARRAY[]::TEXT[]) AS "notasTecnicoImagenes",
               d."pedidoMedicoUrl"

@@ -40,6 +40,7 @@ interface DiagnosisData {
   informeMicroscopia: string | null;
   informeMacroscopia: string | null;
   pedidoMedicoUrl: string | null;
+  informeEstado: 'BORRADOR' | 'FINALIZADO' | null;
 }
 
 export default function InformesByDiagnosisPage() {
@@ -48,7 +49,7 @@ export default function InformesByDiagnosisPage() {
   const router = useRouter();
   
   // Perfiles: 2 = tecnico, 3 = medico, 1 = administrativo, 4 = superusuario
-  const hasPermission = perfilId === 3;
+  const hasPermission = perfilId === 3 || perfilId === 4;
 
   const [informe, setInforme] = useState('');
   const [microscopia, setMicroscopia] = useState('');
@@ -75,9 +76,7 @@ export default function InformesByDiagnosisPage() {
           if (json.data.informeMicroscopia) {
             setMicroscopia(json.data.informeMicroscopia);
           }
-          if (json.data.informeMacroscopia) {
-            setMacroscopia(json.data.informeMacroscopia);
-          }
+          setMacroscopia(json.data.informeMacroscopia ?? '');
         } else {
           setDiagnosisError(json.message ?? 'Estudio no encontrado');
         }
@@ -89,7 +88,7 @@ export default function InformesByDiagnosisPage() {
   useEffect(() => {
     if (isAuthLoading || !isAuthenticated || !diagnosisId) return;
 
-    if (perfilId === 1 || perfilId === 4) {
+    if (perfilId === 1) {
       return;
     }
 
@@ -114,7 +113,7 @@ export default function InformesByDiagnosisPage() {
     );
   }
 
-  if (perfilId === 1 || perfilId === 4) {
+  if (perfilId === 1) {
     return (
       <Container maxWidth="sm" sx={{ mt: 6 }}>
         <Alert severity="error">No tiene permisos para realizar esta acción.</Alert>
@@ -328,38 +327,42 @@ export default function InformesByDiagnosisPage() {
             </Paper>
           )}
 
-          <TextField
-            id="macroscopia"
-            label="Macroscopía"
-            multiline
-            minRows={6}
-            value={macroscopia}
-            onChange={(e) => setMacroscopia(e.target.value)}
-            placeholder="Escriba aquí la macroscopía..."
-            fullWidth
-          />
+          {perfilId === 3 || perfilId === 4 ? (
+            <>
+              <TextField
+                id="macroscopia"
+                label="Macroscopia"
+                multiline
+                minRows={6}
+                value={macroscopia}
+                onChange={(e) => setMacroscopia(e.target.value)}
+                placeholder="Escriba aquí la macroscopía..."
+                fullWidth
+              />
 
-          <TextField
-            id="microscopia"
-            label="Microscopía"
-            multiline
-            minRows={6}
-            value={microscopia}
-            onChange={(e) => setMicroscopia(e.target.value)}
-            placeholder="Escriba aquí la microscopía..."
-            fullWidth
-          />
+              <TextField
+                id="microscopia"
+                label="Microscopía"
+                multiline
+                minRows={6}
+                value={microscopia}
+                onChange={(e) => setMicroscopia(e.target.value)}
+                placeholder="Escriba aquí la microscopía..."
+                fullWidth
+              />
 
-          <TextField
-            id="informe"
-            label="Diagnóstico"
-            multiline
-            minRows={8}
-            value={informe}
-            onChange={(e) => setInforme(e.target.value)}
-            placeholder="Escriba aquí el diagnóstico..."
-            fullWidth
-          />
+              <TextField
+                id="informe"
+                label="Diagnóstico"
+                multiline
+                minRows={8}
+                value={informe}
+                onChange={(e) => setInforme(e.target.value)}
+                placeholder="Escriba aquí el diagnóstico..."
+                fullWidth
+              />
+            </>
+          ) : null}
 
           {saveMessage && (
             <Alert severity={saveError ? 'error' : 'success'}>
@@ -367,16 +370,18 @@ export default function InformesByDiagnosisPage() {
             </Alert>
           )}
 
-          <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <Button
-              onClick={handleGuardar}
-              variant="contained"
-              size="large"
-              disabled={savingInforme}
-            >
-              {savingInforme ? 'Guardando...' : 'Guardar Diagnóstico'}
-            </Button>
-          </Box>
+          {perfilId === 3 || perfilId === 4 ? (
+            <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <Button
+                onClick={handleGuardar}
+                variant="contained"
+                size="large"
+                disabled={savingInforme}
+              >
+                {savingInforme ? 'Guardando...' : 'Guardar Diagnóstico'}
+              </Button>
+            </Box>
+          ) : null}
         </Stack>
       </Paper>
     </Container>

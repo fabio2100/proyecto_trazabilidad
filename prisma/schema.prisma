@@ -86,18 +86,24 @@ model DiagnosisSequence {
 }
 
 model Informes {
-  id          String    @id @default(uuid())
-  diagnostico String    @db.Text
-  microscopia String?   @db.Text
-  macroscopia String?   @db.Text
-  diagnosisId String    @unique
+  id          String       @id @default(uuid())
+  diagnostico String       @db.Text
+  microscopia String?      @db.Text
+  macroscopia String?      @db.Text
+  estado      InformeEstado @default(BORRADOR)
+  diagnosisId String       @unique
   userId      String
-  createdAt   DateTime  @default(now())
-  eliminado   Boolean   @default(false)
+  createdAt   DateTime     @default(now())
+  eliminado   Boolean      @default(false)
 
   diagnosis   Diagnosis @relation(fields: [diagnosisId], references: [id])
   user        Users     @relation(fields: [userId], references: [id])
   sharedLinks SharedReportLink[]
+}
+
+enum InformeEstado {
+  BORRADOR
+  FINALIZADO
 }
 
 model SharedReportLink {

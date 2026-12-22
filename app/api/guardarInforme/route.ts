@@ -47,13 +47,28 @@ export async function POST(request: NextRequest) {
 
     const pool = getPool();
 
+    const userResult = await pool.query<{ perfilId: number }>(
+      'SELECT "perfilId" FROM "Users" WHERE id = $1',
+      [userId],
+    );
+    const perfilId = userResult.rows[0]?.perfilId;
+
+    if (perfilId !== 3 && perfilId !== 4) {
+      return NextResponse.json(
+        { ok: false, message: 'No tiene permisos para guardar informes.' },
+        { status: 403 },
+      );
+    }
+
     await pool.query(
-      `INSERT INTO "Informes" (id, "diagnosisId", diagnostico, microscopia, macroscopia, "userId")
-       VALUES ($1, $2, $3, $4, $5, $6)
+      `INSERT INTO "Informes" (id, "diagnosisId", diagnostico, microscopia, macroscopia, estado, "userId")
+       VALUES ($1, $2, $3, $4, $5, 'FINALIZADO', $6)
        ON CONFLICT ("diagnosisId") DO UPDATE
        SET diagnostico = EXCLUDED.diagnostico,
            microscopia = EXCLUDED.microscopia,
-           macroscopia = EXCLUDED.macroscopia`,
+           macroscopia = EXCLUDED.macroscopia,
+           estado = 'FINALIZADO',
+           "userId" = EXCLUDED."userId"`,
       [randomUUID(), diagnosisId, diagnostico, microscopia || null, macroscopia || null, userId],
     );
 

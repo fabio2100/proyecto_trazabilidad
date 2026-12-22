@@ -7,10 +7,9 @@
 * En informe mostrar campos con informacion solamente
 * Pedido medico: Eliminar uno de los dos botones, mostrar debajo de informacion de paciente para notas tecnico e informe
 * checkbox cusficq
-* Macro tambien editable por tecnico
 * En informe, biopsia previa y observaciones no debe ser visible
 * Logos en informe, cusfiq solo si check esta activado 
 * En informe, fecha y nombre de informante debe estar al final. 
 * Permitir subir firmas ? 
 * Informe preliminar y finalizado 
-* 
+* Permisos superadmin

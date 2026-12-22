@@ -32,6 +32,8 @@ interface DiagnosisData {
   notasTecnicoCuerpo: string | null;
   notasTecnicoImagenes: string[];
   pedidoMedicoUrl: string | null;
+  informeMacroscopia: string | null;
+  informeEstado: 'BORRADOR' | 'FINALIZADO' | null;
 }
 
 export default function NotasTecnicoPage() {
@@ -40,9 +42,10 @@ export default function NotasTecnicoPage() {
   const router = useRouter();
 
   // Perfil habilitado: 2 = tecnico
-  const hasPermission = perfilId === 2;
+  const hasPermission = perfilId === 2 || perfilId === 4;
 
   const [notas, setNotas] = useState('');
+  const [macroscopia, setMacroscopia] = useState('');
   const [savingNotas, setSavingNotas] = useState(false);
   const [diagnosisData, setDiagnosisData] = useState<DiagnosisData | null>(null);
   const [diagnosisError, setDiagnosisError] = useState<string | null>(null);
@@ -63,6 +66,9 @@ export default function NotasTecnicoPage() {
           setDiagnosisData(json.data);
           if (json.data.notasTecnicoCuerpo) {
             setNotas(json.data.notasTecnicoCuerpo);
+          }
+          if (json.data.informeMacroscopia) {
+            setMacroscopia(json.data.informeMacroscopia);
           }
           if (Array.isArray(json.data.notasTecnicoImagenes)) {
             setImagenes(json.data.notasTecnicoImagenes);
@@ -109,12 +115,13 @@ export default function NotasTecnicoPage() {
 
   const handleGuardar = async () => {
     const notasValue = notas.trim();
+    const macroscopiaValue = macroscopia.trim();
     setSaveMessage(null);
     setSaveError(false);
 
-    if (!notasValue) {
+    if (!notasValue && !macroscopiaValue) {
       setSaveError(true);
-      setSaveMessage('Debe ingresar las notas del técnico antes de guardar.');
+      setSaveMessage('Debe ingresar notas del técnico o macroscopía antes de guardar.');
       return;
     }
 
@@ -128,6 +135,7 @@ export default function NotasTecnicoPage() {
         body: JSON.stringify({
           diagnosisId,
           cuerpo: notasValue,
+          macroscopia: macroscopiaValue,
           imagenes,
         }),
       });
@@ -265,6 +273,17 @@ export default function NotasTecnicoPage() {
             value={notas}
             onChange={(e) => setNotas(e.target.value)}
             placeholder="Escriba aquí las notas del técnico..."
+            fullWidth
+          />
+
+          <TextField
+            id="macroscopia-tecnico"
+            label="Macroscopia del informe"
+            multiline
+            minRows={6}
+            value={macroscopia}
+            onChange={(e) => setMacroscopia(e.target.value)}
+            placeholder="Escriba aquí la macroscopía..."
             fullWidth
           />
 
