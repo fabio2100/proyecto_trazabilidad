@@ -259,6 +259,26 @@ export default function InformesByDiagnosisPage() {
             </Paper>
           )}
 
+                    {diagnosisData?.pedidoMedicoUrl && (
+            <Paper variant="outlined" sx={{ p: 2, backgroundColor: 'background.default' }}>
+              <Stack spacing={1}>
+                <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+                  Pedido médico
+                </Typography>
+                <Button
+                  variant="outlined"
+                  component="a"
+                  href={diagnosisData.pedidoMedicoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Ver pedido médico
+                </Button>
+              </Stack>
+            </Paper>
+          )}
+
+
           {diagnosisData && (
             <Paper variant="outlined" sx={{ p: 2, backgroundColor: 'background.default' }}>
               <Stack spacing={1}>
@@ -308,24 +328,6 @@ export default function InformesByDiagnosisPage() {
             </Paper>
           )}
 
-          {diagnosisData?.pedidoMedicoUrl && (
-            <Paper variant="outlined" sx={{ p: 2, backgroundColor: 'background.default' }}>
-              <Stack spacing={1}>
-                <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-                  Pedido médico
-                </Typography>
-                <Button
-                  variant="outlined"
-                  component="a"
-                  href={diagnosisData.pedidoMedicoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Descargar pedido médico
-                </Button>
-              </Stack>
-            </Paper>
-          )}
 
           {perfilId === 3 || perfilId === 4 ? (
             <>

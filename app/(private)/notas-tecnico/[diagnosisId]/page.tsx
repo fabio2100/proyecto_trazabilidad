@@ -265,6 +265,25 @@ export default function NotasTecnicoPage() {
             </Paper>
           )}
 
+                    {diagnosisData?.pedidoMedicoUrl && (
+            <Paper variant="outlined" sx={{ p: 2, backgroundColor: 'background.default' }}>
+              <Stack spacing={1}>
+                <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+                  Pedido médico
+                </Typography>
+                <Button
+                  variant="outlined"
+                  component="a"
+                  href={diagnosisData.pedidoMedicoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Ver pedido médico
+                </Button>
+              </Stack>
+            </Paper>
+          )}
+
           <TextField
             id="notas-tecnico"
             label="Notas del técnico"
@@ -337,24 +356,7 @@ export default function NotasTecnicoPage() {
             </Stack>
           </Paper>
 
-          {diagnosisData?.pedidoMedicoUrl && (
-            <Paper variant="outlined" sx={{ p: 2, backgroundColor: 'background.default' }}>
-              <Stack spacing={1}>
-                <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-                  Pedido médico
-                </Typography>
-                <Button
-                  variant="outlined"
-                  component="a"
-                  href={diagnosisData.pedidoMedicoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Descargar pedido médico
-                </Button>
-              </Stack>
-            </Paper>
-          )}
+
 
           {saveMessage && (
             <Alert severity={saveError ? 'error' : 'success'}>

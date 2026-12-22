@@ -92,3 +92,74 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export async function DELETE(request: NextRequest) {
+  const token = request.cookies.get('session')?.value;
+  if (!token) {
+    return NextResponse.json({ ok: false, message: 'No autenticado.' }, { status: 401 });
+  }
+
+  try {
+    await verifyToken(token);
+
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const supabaseSecretKey = process.env.SUPABASE_SECRET_KEY;
+    const supabaseBucket = process.env.SUPABASE_STORAGE_BUCKET ?? 'notas-tecnico';
+
+    if (!supabaseUrl || !supabaseSecretKey) {
+      return NextResponse.json(
+        { ok: false, message: 'Falta configuración de Supabase (SUPABASE_URL / SUPABASE_SECRET_KEY).' },
+        { status: 500 },
+      );
+    }
+
+    const body = await request.json();
+    if (typeof body.url !== 'string') {
+      return NextResponse.json({ ok: false, message: 'URL de pedido médico no válida.' }, { status: 400 });
+    }
+
+    let fileUrl: URL;
+    try {
+      fileUrl = new URL(body.url);
+    } catch {
+      return NextResponse.json({ ok: false, message: 'URL de pedido médico no válida.' }, { status: 400 });
+    }
+    const configuredUrl = new URL(supabaseUrl);
+    const publicPathPrefix = `/storage/v1/object/public/${encodeURIComponent(supabaseBucket)}/`;
+
+    if (
+      fileUrl.origin !== configuredUrl.origin ||
+      !fileUrl.pathname.startsWith(publicPathPrefix)
+    ) {
+      return NextResponse.json({ ok: false, message: 'URL de pedido médico no válida.' }, { status: 400 });
+    }
+
+    const objectPath = decodeURIComponent(fileUrl.pathname.slice(publicPathPrefix.length));
+    if (!/^pedidos-medicos\/\d+-[0-9a-f-]{36}\.(jpg|png|webp|gif|pdf)$/i.test(objectPath)) {
+      return NextResponse.json({ ok: false, message: 'Archivo de pedido médico no válido.' }, { status: 400 });
+    }
+
+    const supabase = createClient(supabaseUrl, supabaseSecretKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { error } = await supabase.storage
+      .from(supabaseBucket)
+      .remove([objectPath]);
+
+    if (error) {
+      console.error('[pedido-medico-upload] Supabase remove error:', error);
+      return NextResponse.json(
+        { ok: false, message: 'No se pudo quitar el pedido médico.' },
+        { status: 500 },
+      );
+    }
+
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error('[pedido-medico-upload] Error al quitar pedido médico:', error);
+    return NextResponse.json(
+      { ok: false, message: 'No se pudo quitar el pedido médico.' },
+      { status: 500 },
+    );
+  }
+}

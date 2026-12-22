@@ -5,7 +5,7 @@
 * bajo: Agregar fechas informes, agregar ordenar la tabla, paginación
 * Bajo: Ver tiempo de validez de cookie y sesion
 * En informe mostrar campos con informacion solamente
-* Pedido medico: Eliminar uno de los dos botones, mostrar debajo de informacion de paciente para notas tecnico e informe
+tecnico e informe
 * checkbox cusficq
 * En informe, biopsia previa y observaciones no debe ser visible
 * Logos en informe, cusfiq solo si check esta activado 
