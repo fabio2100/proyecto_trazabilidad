@@ -66,6 +66,20 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (perfilId !== 4) {
+      const informeResult = await pool.query<{ estado: string }>(
+        'SELECT estado FROM "Informes" WHERE "diagnosisId" = $1',
+        [diagnosisId],
+      );
+
+      if (informeResult.rows[0]?.estado === 'FINALIZADO') {
+        return NextResponse.json(
+          { ok: false, message: 'El informe se encuentra finalizado.' },
+          { status: 403 },
+        );
+      }
+    }
+
     const client = await pool.connect();
 
     try {

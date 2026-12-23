@@ -32,12 +32,15 @@ import { useAuth } from '@/hooks/useAuth';
 import SearchIcon from '@mui/icons-material/Search';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CancelIcon from '@mui/icons-material/Cancel';
+import EditNoteIcon from '@mui/icons-material/EditNote';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 
 export default function DiagnosesPage() {
   const PAGE_FETCH_SIZE = 25;
   const { perfilId } = useAuth();
   const hasInformePermission = perfilId === 3 || perfilId === 4;
+  // Con el informe finalizado, solo el superadministrador (perfil 4) puede editar informe y notas
+  const canEditInformeFinalizado = perfilId === 4;
   const hasNotasTecnicoPermission = perfilId === 2 || perfilId === 4;
   const [diagnoses, setDiagnoses] = useState<Diagnosis[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -69,6 +72,20 @@ export default function DiagnosesPage() {
   const renderAvailabilityIcon = (available: boolean) => (
     available ? <CheckCircleIcon color="success" fontSize="small" /> : <CancelIcon color="error" fontSize="small" />
   );
+
+  const renderInformeIcon = ({ hasInforme, hasBorrador }: Diagnosis) => {
+    const label = hasInforme ? 'Finalizado' : hasBorrador ? 'Borrador' : 'Sin realizar';
+
+    return (
+      <Tooltip title={label}>
+        <Box component="span" aria-label={label} sx={{ display: 'inline-flex' }}>
+          {!hasInforme && hasBorrador
+            ? <EditNoteIcon color="warning" fontSize="small" />
+            : renderAvailabilityIcon(hasInforme)}
+        </Box>
+      </Tooltip>
+    );
+  };
 
   const loadDiagnoses = useCallback(async (append: boolean, offsetOverride = 0, searchOverride = '') => {
     if (append) {
@@ -163,6 +180,10 @@ export default function DiagnosesPage() {
       } else if (orderBy === 'fecha') {
         aVal = getDiagnosisDateSortValue(a);
         bVal = getDiagnosisDateSortValue(b);
+      } else if (orderBy === 'hasInforme') {
+        // Sin realizar < borrador < finalizado
+        aVal = a.hasInforme ? 2 : a.hasBorrador ? 1 : 0;
+        bVal = b.hasInforme ? 2 : b.hasBorrador ? 1 : 0;
       } else {
         aVal = a[orderBy];
         bVal = b[orderBy];
@@ -476,7 +497,7 @@ export default function DiagnosesPage() {
                     <TableCell>{getDiagnosisDisplayDate(diagnosis)}</TableCell>
                     <TableCell align="center">{renderAvailabilityIcon(diagnosis.desdecusfic)}</TableCell>
                     <TableCell align="center">{renderAvailabilityIcon(diagnosis.hasNotasTecnico)}</TableCell>
-                    <TableCell align="center">{renderAvailabilityIcon(diagnosis.hasInforme)}</TableCell>
+                    <TableCell align="center">{renderInformeIcon(diagnosis)}</TableCell>
                     <TableCell>
                       <Box sx={{ display: 'flex', gap: 1 }}>
                         <Button
@@ -488,7 +509,7 @@ export default function DiagnosesPage() {
                           Ver informe
                         </Button>
 
-                        {hasInformePermission && (
+                        {hasInformePermission && (!diagnosis.hasInforme || canEditInformeFinalizado) && (
                           <Button
                             component={Link}
                             href={`/informes/${diagnosis.id}`}
@@ -498,7 +519,7 @@ export default function DiagnosesPage() {
                             {diagnosis.hasInforme && diagnosis.informeId ? 'Editar informe' : 'Informar'}
                           </Button>
                         )}
-                        {hasNotasTecnicoPermission && (
+                        {hasNotasTecnicoPermission && (!diagnosis.hasInforme || canEditInformeFinalizado) && (
                           <Button
                             component={Link}
                             href={`/notas-tecnico/${diagnosis.id}`}

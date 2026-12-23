@@ -9,6 +9,5 @@ tecnico e informe
 * En informe, biopsia previa y observaciones no debe ser visible
 * En informe, fecha y nombre de informante debe estar al final. 
 * Permitir subir firmas ? 
-* Informe preliminar y finalizado 
 * Permisos superadmin
 * Agregar notas en diagnóstico

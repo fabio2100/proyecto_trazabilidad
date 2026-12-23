@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
+import InformeFinalizado from '@/components/InformeFinalizado';
 import {
   Alert,
   Box,
@@ -60,6 +61,15 @@ export default function InformesByDiagnosisPage() {
   const [loadingDiagnosis, setLoadingDiagnosis] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [saveError, setSaveError] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
+
+  // Tras guardar se vuelve al listado; se cancela si el usuario sale antes
+  useEffect(() => {
+    if (!redirecting) return;
+
+    const timeoutId = window.setTimeout(() => router.push('/pacientes'), 2000);
+    return () => window.clearTimeout(timeoutId);
+  }, [redirecting, router]);
 
   useEffect(() => {
     if (!isAuthenticated || !diagnosisId) return;
@@ -113,6 +123,21 @@ export default function InformesByDiagnosisPage() {
     );
   }
 
+  // Con el informe finalizado, solo el superadministrador (perfil 4) accede al formulario
+  if (perfilId !== 4) {
+    if (!diagnosisData && !diagnosisError) {
+      return (
+        <Box sx={{ display: 'flex', justifyContent: 'center', mt: 8 }}>
+          <CircularProgress />
+        </Box>
+      );
+    }
+
+    if (diagnosisData?.informeEstado === 'FINALIZADO') {
+      return <InformeFinalizado diagnosisId={diagnosisId} />;
+    }
+  }
+
   if (perfilId === 1) {
     return (
       <Container maxWidth="sm" sx={{ mt: 6 }}>
@@ -155,14 +180,20 @@ export default function InformesByDiagnosisPage() {
     );
   }
 
-  const handleGuardar = async () => {
+  const handleGuardar = async (borrador: boolean) => {
     const diagnosticoValue = informe.trim();
     const microscopiaValue = microscopia.trim();
     const macroscopiaValue = macroscopia.trim();
     setSaveMessage(null);
     setSaveError(false);
 
-    if (!diagnosticoValue) {
+    if (borrador && !diagnosticoValue && !microscopiaValue && !macroscopiaValue) {
+      setSaveError(true);
+      setSaveMessage('Debe completar al menos un campo para guardar el borrador.');
+      return;
+    }
+
+    if (!borrador && !diagnosticoValue) {
       setSaveError(true);
       setSaveMessage('Debe ingresar un diagnóstico antes de guardar.');
       return;
@@ -180,6 +211,7 @@ export default function InformesByDiagnosisPage() {
           diagnostico: diagnosticoValue,
           microscopia: microscopiaValue,
           macroscopia: macroscopiaValue,
+          borrador,
         }),
       });
 
@@ -188,6 +220,7 @@ export default function InformesByDiagnosisPage() {
       if (data.ok) {
         setSaveError(false);
         setSaveMessage(data.message ?? 'Diagnóstico guardado correctamente.');
+        setRedirecting(true);
       } else {
         setSaveError(true);
         setSaveMessage(data.message ?? 'No se pudo guardar el diagnóstico.');
@@ -373,14 +406,22 @@ export default function InformesByDiagnosisPage() {
           )}
 
           {perfilId === 3 || perfilId === 4 ? (
-            <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 2 }}>
               <Button
-                onClick={handleGuardar}
+                onClick={() => void handleGuardar(true)}
+                variant="outlined"
+                size="large"
+                disabled={savingInforme || redirecting}
+              >
+                Guardar borrador
+              </Button>
+              <Button
+                onClick={() => void handleGuardar(false)}
                 variant="contained"
                 size="large"
-                disabled={savingInforme}
+                disabled={savingInforme || redirecting}
               >
-                {savingInforme ? 'Guardando...' : 'Guardar Diagnóstico'}
+                {savingInforme ? 'Guardando...' : 'Guardar finalizado (No se puede editar)'}
               </Button>
             </Box>
           ) : null}

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
+import InformeFinalizado from '@/components/InformeFinalizado';
 import {
   Alert,
   Box,
@@ -54,6 +55,15 @@ export default function NotasTecnicoPage() {
   const [saveError, setSaveError] = useState(false);
   const [imagenes, setImagenes] = useState<string[]>([]);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
+
+  // Tras guardar se vuelve al listado; se cancela si el usuario sale antes
+  useEffect(() => {
+    if (!redirecting) return;
+
+    const timeoutId = window.setTimeout(() => router.push('/pacientes'), 2000);
+    return () => window.clearTimeout(timeoutId);
+  }, [redirecting, router]);
 
   useEffect(() => {
     if (!isAuthenticated || !diagnosisId) return;
@@ -95,6 +105,21 @@ export default function NotasTecnicoPage() {
         <Alert severity="error">Acceso denegado</Alert>
       </Container>
     );
+  }
+
+  // Con el informe finalizado, solo el superadministrador (perfil 4) accede al formulario
+  if (perfilId !== 4) {
+    if (!diagnosisData && !diagnosisError) {
+      return (
+        <Box sx={{ display: 'flex', justifyContent: 'center', mt: 8 }}>
+          <CircularProgress />
+        </Box>
+      );
+    }
+
+    if (diagnosisData?.informeEstado === 'FINALIZADO') {
+      return <InformeFinalizado diagnosisId={diagnosisId} />;
+    }
   }
 
   if (!hasPermission) {
@@ -145,6 +170,7 @@ export default function NotasTecnicoPage() {
       if (data.ok) {
         setSaveError(false);
         setSaveMessage(data.message ?? 'Notas del técnico guardadas correctamente.');
+        setRedirecting(true);
       } else {
         setSaveError(true);
         setSaveMessage(data.message ?? 'No se pudieron guardar las notas del técnico.');
@@ -370,7 +396,7 @@ export default function NotasTecnicoPage() {
               onClick={handleGuardar}
               variant="contained"
               size="large"
-              disabled={savingNotas}
+              disabled={savingNotas || redirecting}
             >
               {savingNotas ? 'Guardando...' : 'Guardar notas del técnico'}
             </Button>

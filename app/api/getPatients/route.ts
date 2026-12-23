@@ -20,6 +20,7 @@ interface DiagnosisRow {
   profesionalSolicitante: string;
   sampleCode: string | null;
   hasInforme: boolean;
+  hasBorrador: boolean;
   informeId: string | null;
   hasNotasTecnico: boolean;
   desdecusfic: boolean;
@@ -91,6 +92,8 @@ export async function GET(request: Request) {
               d."sampleCode",
               d.desdecusfic,
               (i.id IS NOT NULL AND i.estado = 'FINALIZADO' AND i.eliminado = false) AS "hasInforme",
+              (i.id IS NOT NULL AND i.estado = 'BORRADOR' AND i.eliminado = false
+                AND CONCAT(i.diagnostico, i.microscopia, i.macroscopia) <> '') AS "hasBorrador",
               i.id AS "informeId",
               ${notasSelect}
        FROM "Diagnosis" d

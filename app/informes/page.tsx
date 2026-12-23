@@ -57,12 +57,12 @@ function InformesContent() {
       return;
     }
 
-    if (perfilId === 3) {
+    if (perfilId === 1 || perfilId === 3) {
       router.replace(`/informes/${encodeURIComponent(diagnosisId)}`);
       return;
     }
 
-    if (perfilId === 1 || perfilId === 4) {
+    if (perfilId === 4) {
       return;
     }
 
@@ -96,7 +96,7 @@ function InformesContent() {
     );
   }
 
-  if (perfilId === 1 || perfilId === 4) {
+  if (perfilId === 4) {
     return (
       <Container maxWidth="sm" sx={{ mt: 6 }}>
         <Alert severity="error">No tiene permisos para realizar esta acción.</Alert>
@@ -109,7 +109,7 @@ function InformesContent() {
     );
   }
 
-  if (perfilId === 2 || perfilId === 3) {
+  if (perfilId === 1 || perfilId === 2 || perfilId === 3) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', mt: 8 }}>
         <CircularProgress />

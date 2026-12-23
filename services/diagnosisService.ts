@@ -14,7 +14,8 @@ export interface DiagnosisRecord {
   patientApellido: string | null;
   profesionalSolicitante: string;       // Profesional que solicitó
   sampleCode: string | null;            // Código de muestra asignado al diagnóstico
-  hasInforme: boolean;                  // ¿Existe un informe?
+  hasInforme: boolean;                  // ¿Existe un informe finalizado?
+  hasBorrador: boolean;                 // ¿Existe un informe en borrador con contenido?
   informeId: string | null;             // ID de la tabla Informes (para PDF)
   hasNotasTecnico: boolean;             // ¿Existen notas del técnico?
   desdecusfic: boolean;                 // ¿Proviene de CUSFyC?
