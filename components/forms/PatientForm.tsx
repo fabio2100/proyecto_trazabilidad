@@ -6,8 +6,10 @@ import {
   Alert,
   Box,
   Button,
+  Checkbox,
   Fab,
   FormControl,
+  FormControlLabel,
   FormHelperText,
   InputLabel,
   MenuItem,
@@ -181,6 +183,8 @@ export default function PatientForm({
   const [patientFound, setPatientFound] = useState<boolean>(false);
   const [patientEditable, setPatientEditable] =
     useState<boolean>(false);
+  const [desdeCusfic, setDesdeCusfic] =
+    useState<boolean>(false);
   const [pedidoMedicoUrl, setPedidoMedicoUrl] =
     useState<string>('');
   const [uploadingPedidoMedico, setUploadingPedidoMedico] =
@@ -208,6 +212,7 @@ export default function PatientForm({
     setEmail('');
     setPatientFound(false);
     setPatientEditable(false);
+    setDesdeCusfic(false);
     setPedidoMedicoUrl('');
     setUploadingPedidoMedico(false);
     setRemovingPedidoMedico(false);
@@ -709,6 +714,7 @@ export default function PatientForm({
     setSuccessMessage('');
     setErrorMessage('');
     setEmail('');
+    setDesdeCusfic(false);
     setPedidoMedicoUrl('');
     setUploadingPedidoMedico(false);
     setRemovingPedidoMedico(false);
@@ -786,6 +792,7 @@ export default function PatientForm({
               ? formData.estudioPrevioFecha
               : '',
           pedidoMedicoUrl,
+          desdeCusfic,
         };
 
         const { diagnosisId, sampleCode } =
@@ -837,6 +844,7 @@ export default function PatientForm({
         setErrors({});
         setTouched({});
         setEmail('');
+        setDesdeCusfic(false);
         setPedidoMedicoUrl('');
         setUploadingPedidoMedico(false);
         setRemovingPedidoMedico(false);
@@ -1074,6 +1082,26 @@ export default function PatientForm({
               gap: 2,
             }}
           >
+            <Box
+              sx={{
+                gridColumn: {
+                  xs: '1',
+                  sm: '1 / -1',
+                },
+              }}
+            >
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    name="desdeCusfic"
+                    checked={desdeCusfic}
+                    onChange={(e) => setDesdeCusfic(e.target.checked)}
+                  />
+                }
+                label="Proveniente de CUSFyC"
+              />
+            </Box>
+
             <Box>
               <TextField
                 fullWidth

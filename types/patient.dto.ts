@@ -36,4 +36,5 @@ export interface GuardarPacienteDto {
   biopsiasPrevias: string;
   estudioPrevioFecha?: string;
   pedidoMedicoUrl?: string;
+  desdeCusfic?: boolean;
 }

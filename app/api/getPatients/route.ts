@@ -22,6 +22,7 @@ interface DiagnosisRow {
   hasInforme: boolean;
   informeId: string | null;
   hasNotasTecnico: boolean;
+  desdecusfic: boolean;
 }
 
 export async function GET(request: Request) {
@@ -88,6 +89,7 @@ export async function GET(request: Request) {
               p.apellido AS "patientApellido",
               d."profesionalSolicitante",
               d."sampleCode",
+              d.desdecusfic,
               (i.id IS NOT NULL AND i.estado = 'FINALIZADO' AND i.eliminado = false) AS "hasInforme",
               i.id AS "informeId",
               ${notasSelect}

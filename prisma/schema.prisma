@@ -67,6 +67,7 @@ model Diagnosis {
   biopsasPrevias          Boolean
   estudioPrevioFecha      DateTime?
   pedidoMedicoUrl         String?
+  desdecusfic             Boolean  @default(false)
   createdAt               DateTime @default(now())
   eliminado               Boolean  @default(false)
 

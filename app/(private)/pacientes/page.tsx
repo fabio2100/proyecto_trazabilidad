@@ -442,6 +442,7 @@ export default function DiagnosesPage() {
                       Fecha
                     </TableSortLabel>
                   </TableCell>
+                  <TableCell align="center">CUSFyC</TableCell>
                   <TableCell align="center">Notas del técnico</TableCell>
                   <TableCell>
                     <TableSortLabel
@@ -473,6 +474,7 @@ export default function DiagnosesPage() {
                     <TableCell>{diagnosis.sampleCode ?? 'Sin asignar'}</TableCell>
 
                     <TableCell>{getDiagnosisDisplayDate(diagnosis)}</TableCell>
+                    <TableCell align="center">{renderAvailabilityIcon(diagnosis.desdecusfic)}</TableCell>
                     <TableCell align="center">{renderAvailabilityIcon(diagnosis.hasNotasTecnico)}</TableCell>
                     <TableCell align="center">{renderAvailabilityIcon(diagnosis.hasInforme)}</TableCell>
                     <TableCell>

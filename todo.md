@@ -6,10 +6,9 @@
 * Bajo: Ver tiempo de validez de cookie y sesion
 * En informe mostrar campos con informacion solamente
 tecnico e informe
-* checkbox cusficq
 * En informe, biopsia previa y observaciones no debe ser visible
-* Logos en informe, cusfiq solo si check esta activado 
 * En informe, fecha y nombre de informante debe estar al final. 
 * Permitir subir firmas ? 
 * Informe preliminar y finalizado 
 * Permisos superadmin
+* Agregar notas en diagnóstico

@@ -17,6 +17,7 @@ export interface DiagnosisRecord {
   hasInforme: boolean;                  // ¿Existe un informe?
   informeId: string | null;             // ID de la tabla Informes (para PDF)
   hasNotasTecnico: boolean;             // ¿Existen notas del técnico?
+  desdecusfic: boolean;                 // ¿Proviene de CUSFyC?
 }
 
 export type Diagnosis = DiagnosisRecord;

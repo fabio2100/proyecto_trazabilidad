@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { getPool } from '@/lib/db';
+import { drawSvgLogo, loadSvgLogo } from '@/lib/pdfLogo';
 import { readFile } from 'fs/promises';
 import path from 'path';
 
@@ -29,6 +30,7 @@ interface InformeJoinRow {
   biopsasPrevias: boolean;
   estudioPrevioFecha: Date | null;
   diagnosisCreatedAt: Date;
+  desdecusfic: boolean;
   notasTecnicoId: string | null;
   notasTecnicoCuerpo: string | null;
   notasTecnicoImagenes: string[];
@@ -220,6 +222,45 @@ async function toPdfBuffer(data: InformeJoinRow, onlyDiagnosis = false) {
 
   const fechaEstudio = data.estudioPrevioFecha ?? data.diagnosisCreatedAt;
 
+  const logo = await loadSvgLogo('logo_microscopia.svg');
+  const logoWidth = 140;
+  const logoHeight = (logo.height / logo.width) * logoWidth;
+  const logoTop = page.getHeight() - 30;
+
+  if (data.desdecusfic) {
+    drawSvgLogo(page, logo, left, logoTop, logoWidth);
+
+    const cusfycImage = await pdfDoc.embedPng(
+      await readFile(path.join(process.cwd(), 'public', 'CUSFyC.png')),
+    );
+    const cusfycWidth = 200;
+    const cusfycHeight = (cusfycImage.height / cusfycImage.width) * cusfycWidth;
+    const padding = 10;
+    const boxWidth = cusfycWidth + padding * 2;
+    const boxHeight = cusfycHeight + padding * 2;
+    const boxX = right - boxWidth;
+    const boxY = logoTop - (logoHeight + boxHeight) / 2;
+
+    // El PNG es blanco con fondo transparente: necesita un fondo oscuro para verse.
+    page.drawRectangle({
+      x: boxX,
+      y: boxY,
+      width: boxWidth,
+      height: boxHeight,
+      color: rgb(0x30 / 255, 0x3d / 255, 0x4c / 255),
+    });
+    page.drawImage(cusfycImage, {
+      x: boxX + padding,
+      y: boxY + padding,
+      width: cusfycWidth,
+      height: cusfycHeight,
+    });
+  } else {
+    drawSvgLogo(page, logo, left + (contentWidth - logoWidth) / 2, logoTop, logoWidth);
+  }
+
+  y = logoTop - logoHeight - 12;
+
   drawHorizontalRule(0, 26);
   drawCenteredLine('INFORME HISTOPATOLOGICO', 18, true);
   drawHorizontalRule(4, 18);
@@ -326,6 +367,7 @@ export async function POST(request: NextRequest) {
           d."biopsasPrevias",
           d."estudioPrevioFecha",
           d."createdAt" AS "diagnosisCreatedAt",
+          d.desdecusfic,
           n.id AS "notasTecnicoId",
           n.cuerpo AS "notasTecnicoCuerpo",
           COALESCE(n.imagenes, ARRAY[]::TEXT[]) AS "notasTecnicoImagenes",
@@ -367,6 +409,7 @@ export async function POST(request: NextRequest) {
           d."biopsasPrevias",
           d."estudioPrevioFecha",
           d."createdAt" AS "diagnosisCreatedAt",
+          d.desdecusfic,
           n.id AS "notasTecnicoId",
           n.cuerpo AS "notasTecnicoCuerpo",
           COALESCE(n.imagenes, ARRAY[]::TEXT[]) AS "notasTecnicoImagenes",

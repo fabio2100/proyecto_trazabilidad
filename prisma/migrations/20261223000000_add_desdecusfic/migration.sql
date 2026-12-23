@@ -1,0 +1,2 @@
+ALTER TABLE "Diagnosis"
+  ADD COLUMN IF NOT EXISTS "desdecusfic" BOOLEAN NOT NULL DEFAULT false;

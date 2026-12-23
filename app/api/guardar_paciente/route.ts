@@ -22,6 +22,7 @@ interface GuardarPacienteBody {
   biopsiasPrevias: string;
   estudioPrevioFecha?: string;
   pedidoMedicoUrl?: string;
+  desdeCusfic?: boolean;
 }
 
 interface PatientRow {
@@ -212,6 +213,7 @@ export async function POST(request: NextRequest) {
     biopsiasPrevias,
     estudioPrevioFecha,
     pedidoMedicoUrl,
+    desdeCusfic,
   } = body;
 
   if (
@@ -477,9 +479,10 @@ export async function POST(request: NextRequest) {
          "profesionalSolicitante",
          "biopsasPrevias",
          "estudioPrevioFecha",
-         "pedidoMedicoUrl"
+         "pedidoMedicoUrl",
+         desdecusfic
        )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
       [
         diagnosisId,
         sampleCode,
@@ -491,6 +494,7 @@ export async function POST(request: NextRequest) {
         biopsiasPreviasBool,
         estudioPrevioFechaValue,
         pedidoMedicoUrl,
+        desdeCusfic === true,
       ],
     );
 
