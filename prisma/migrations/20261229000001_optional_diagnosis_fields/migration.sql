@@ -1,0 +1,7 @@
+ALTER TABLE "Diagnosis"
+  ALTER COLUMN "diagnosis" DROP NOT NULL,
+  ALTER COLUMN "material" DROP NOT NULL,
+  ALTER COLUMN "profesionalSolicitante" DROP NOT NULL,
+  ALTER COLUMN "notas" DROP NOT NULL,
+  ALTER COLUMN "notas" DROP DEFAULT,
+  ADD COLUMN IF NOT EXISTS "obraSocialFamas" TEXT;

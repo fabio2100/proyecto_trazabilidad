@@ -118,6 +118,7 @@ const mapCreateDtoToPatient = (
         data.biopsiasPrevias,
         data.estudioPrevioFecha,
       ),
+    notas: data.notas,
     diagnostico: data.diagnostico,
   };
 };

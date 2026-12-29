@@ -24,9 +24,9 @@ interface InformeJoinRow {
   informeCreatorName: string | null;
   diagnosisId: string;
   diagnosisCreatorName: string | null;
-  diagnosis: string;
-  material: string;
-  profesionalSolicitante: string;
+  notas: string | null;
+  material: string | null;
+  profesionalSolicitante: string | null;
   biopsasPrevias: boolean;
   estudioPrevioFecha: Date | null;
   diagnosisCreatedAt: Date;
@@ -47,7 +47,12 @@ interface InformeJoinRow {
 
 function formatDateOnly(value: Date | string | null | undefined) {
   if (!value) return 'No disponible';
-  const date = value instanceof Date ? value : new Date(value);
+  // Una fecha sin hora (YYYY-MM-DD) se interpreta como hora local; si no,
+  // se toma como UTC y en Argentina aparece el día anterior.
+  const date =
+    value instanceof Date
+      ? value
+      : new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00` : value);
   if (Number.isNaN(date.getTime())) return 'No disponible';
   return date.toLocaleDateString('es-AR');
 }
@@ -265,16 +270,41 @@ async function toPdfBuffer(data: InformeJoinRow, onlyDiagnosis = false) {
   drawCenteredLine('INFORME HISTOPATOLOGICO', 18, true);
   drawHorizontalRule(4, 18);
 
-  drawLine(`Nombre y apellido: ${data.patientNombre} ${data.patientApellido}`);
-  drawLine(`DNI: ${data.patientDni}`);
-  drawLine(`Email: ${data.patientEmail}`);
-  drawLine(`Fecha de Nacimiento: ${formatDateOnly(data.patientFechaNacimiento)}`);
-  drawLine(`Edad: ${calculateAgeAtStudy(data.patientFechaNacimiento, fechaEstudio)}`);
-  drawLine(`Fecha de estudio: ${formatDateOnly(fechaEstudio)}`);
-  drawLine(`Medico solicitante: ${data.profesionalSolicitante}`);
-  drawLine(`Material: ${data.material}`);
-  drawLine(`Biopsias previas: ${data.biopsasPrevias ? 'Si' : 'No'}`);
-  drawLine(`Observaciones: ${data.diagnosis}`);
+  // Los campos sin información no se incluyen en el informe.
+  const drawField = (label: string, value: string | null | undefined) => {
+    const text = value?.trim();
+    if (text && text !== 'No disponible') {
+      drawLine(`${label}: ${text}`);
+    }
+  };
+
+  const drawSection = (title: string, body: string | null) => {
+    if (!body?.trim()) return;
+    y -= 2;
+    drawLine(`${title}:`, 13, true);
+    drawParagraph(body);
+  };
+
+  drawField('Nombre y apellido', `${data.patientNombre} ${data.patientApellido}`);
+  drawField('DNI', data.patientDni);
+  drawField('Email', data.patientEmail);
+  drawField('Fecha de Nacimiento', formatDateOnly(data.patientFechaNacimiento));
+  drawField('Edad', calculateAgeAtStudy(data.patientFechaNacimiento, fechaEstudio));
+  drawField('Fecha de estudio', formatDateOnly(fechaEstudio));
+  if (data.profesionalSolicitante) {
+    drawLine(`Medico solicitante: ${data.profesionalSolicitante}`);
+  }
+  if (data.material) {
+    drawLine(`Material: ${data.material}`);
+  }
+  // Las biopsias previas no forman parte del informe final.
+  if (onlyDiagnosis) {
+    drawLine(`Biopsias previas: ${data.biopsasPrevias ? 'Si' : 'No'}`);
+  }
+  if (data.notas?.trim()) {
+    // Se respetan los saltos de línea y se ajustan las líneas largas.
+    `Notas: ${data.notas.trim()}`.split('\n').forEach((line) => drawParagraph(line));
+  }
   y -= 4;
 
   if (onlyDiagnosis && data.notasTecnicoId) {
@@ -303,17 +333,12 @@ async function toPdfBuffer(data: InformeJoinRow, onlyDiagnosis = false) {
     if (!data.informeId) {
       drawLine('Sin informe cargado.');
     } else {
-      drawLine(`Fecha del informe: ${formatDateOnly(data.informeCreatedAt)}`);
-      drawLine(`Creado por: ${data.informeCreatorName ?? 'No disponible'}`);
-      y -= 2;
-      drawLine('Macroscopía:', 13, true);
-      drawParagraph(data.informeMacroscopia || '');
-      y -= 2;
-      drawLine('Microscopía:', 13, true);
-      drawParagraph(data.informeMicroscopia || '');
-      y -= 2;
-      drawLine('Diagnóstico:', 13, true);
-      drawParagraph(data.informeCuerpo || '');
+      drawSection('Macroscopía', data.informeMacroscopia);
+      drawSection('Microscopía', data.informeMicroscopia);
+      drawSection('Diagnóstico', data.informeCuerpo);
+      y -= 12;
+      drawField('Fecha del informe', formatDateOnly(data.informeCreatedAt));
+      drawField('Creado por', data.informeCreatorName);
     }
   }
 
@@ -361,7 +386,7 @@ export async function POST(request: NextRequest) {
           ui.name AS "informeCreatorName",
           d.id AS "diagnosisId",
           u.name AS "diagnosisCreatorName",
-          d.diagnosis,
+          d.notas,
           d.material,
           d."profesionalSolicitante",
           d."biopsasPrevias",
@@ -403,7 +428,7 @@ export async function POST(request: NextRequest) {
           ui.name AS "informeCreatorName",
           d.id AS "diagnosisId",
           u.name AS "diagnosisCreatorName",
-          d.diagnosis,
+          d.notas,
           d.material,
           d."profesionalSolicitante",
           d."biopsasPrevias",

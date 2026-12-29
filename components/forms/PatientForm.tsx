@@ -28,6 +28,7 @@ import {
 
 import {
   validateTextField,
+  validateAlphanumericField,
   validateDni,
   validateTelefono,
   validateSelect,
@@ -59,6 +60,7 @@ interface FormErrors {
   tipoMicroscopia?: string;
   biopsiasPrevias?: string;
   estudioPrevioFecha?: string;
+  notas?: string;
   diagnostico?: string;
 }
 
@@ -75,6 +77,7 @@ interface FormTouched {
   tipoMicroscopia?: boolean;
   biopsiasPrevias?: boolean;
   estudioPrevioFecha?: boolean;
+  notas?: boolean;
   diagnostico?: boolean;
 }
 
@@ -323,7 +326,9 @@ export default function PatientForm({
         break;
 
       case 'material':
-        error = validateTextField(value, 'Material');
+        error = value.trim()
+          ? validateAlphanumericField(value, 'Material')
+          : '';
         break;
 
       case 'fechaNacimiento':
@@ -345,17 +350,15 @@ export default function PatientForm({
         break;
 
       case 'profesionalSolicitante':
-        error = validateTextField(
-          value,
-          'Profesional Solicitante',
-        );
+        error = value.trim()
+          ? validateTextField(value, 'Profesional Solicitante')
+          : '';
         break;
 
       case 'obraSocialFamas':
-        error = validateTextField(
-          value,
-          'Obra Social FAMAS',
-        );
+        error = value.trim()
+          ? validateAlphanumericField(value, 'Obra Social FAMAS')
+          : '';
         break;
 
       case 'tipoMicroscopia':
@@ -368,6 +371,10 @@ export default function PatientForm({
 
       case 'estudioPrevioFecha':
         error = '';
+        break;
+
+      case 'notas':
+        // Las notas son opcionales.
         break;
 
       case 'diagnostico':
@@ -649,12 +656,9 @@ export default function PatientForm({
   const requiredFields: Array<ValidatableFieldName> = [
     'apellido',
     'nombre',
-    'material',
     'fechaNacimiento',
     'dni',
     'telefono',
-    'profesionalSolicitante',
-    'obraSocialFamas',
     'tipoMicroscopia',
     'biopsiasPrevias',
   ];
@@ -772,6 +776,7 @@ export default function PatientForm({
           fechaNacimiento: formData.fechaNacimiento,
           email,
           telefono: formData.telefono,
+          notas: formData.notas,
           diagnostico: formData.diagnostico,
           material: formData.material,
           profesionalSolicitante:
@@ -1273,11 +1278,31 @@ export default function PatientForm({
             >
               <TextField
                 fullWidth
+                label="Notas"
+                name="notas"
+                value={formData.notas}
+                onChange={handleChange}
+                placeholder="Este texto es visible en el informe"
+                multiline
+                rows={3}
+              />
+            </Box>
+
+            <Box
+              sx={{
+                gridColumn: {
+                  xs: '1',
+                  sm: '1 / -1',
+                },
+              }}
+            >
+              <TextField
+                fullWidth
                 label="Observaciones"
                 name="diagnostico"
                 value={formData.diagnostico}
                 onChange={handleChange}
-                placeholder="Observaciones"
+                placeholder="Este texto no es visible en el informe"
                 multiline
                 rows={3}
               />

@@ -10,6 +10,7 @@ export interface CreatePatientDto {
   obraSocialFamas: string;
   biopsiasPrevias: string;
   estudioPrevioFecha: string;
+  notas: string;
   diagnostico: string;
 }
 
@@ -35,6 +36,7 @@ export interface GuardarPacienteDto {
   obraSocialFamas: string;
   biopsiasPrevias: string;
   estudioPrevioFecha?: string;
+  notas?: string;
   pedidoMedicoUrl?: string;
   desdeCusfic?: boolean;
 }

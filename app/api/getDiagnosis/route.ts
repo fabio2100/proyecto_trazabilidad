@@ -13,9 +13,10 @@ interface DiagnosisRow {
   patientTelefono: string | null;
   patientFechaNacimiento: Date | null;
   creatorName: string | null;
-  diagnosis: string;
-  material: string;
-  profesionalSolicitante: string;
+  diagnosis: string | null;
+  notas: string | null;
+  material: string | null;
+  profesionalSolicitante: string | null;
   biopsasPrevias: boolean;
   createdAt: Date;
   informeId: string | null;
@@ -46,7 +47,7 @@ export async function GET(request: NextRequest) {
           p.nombre AS "patientNombre", p.apellido AS "patientApellido",
           p.email AS "patientEmail", p.telefono AS "patientTelefono", p."fechaNacimiento" AS "patientFechaNacimiento",
         u.name AS "creatorName",
-              d.diagnosis, d.material, d."profesionalSolicitante", d."biopsasPrevias", d."createdAt",
+              d.diagnosis, d.notas, d.material, d."profesionalSolicitante", d."biopsasPrevias", d."createdAt",
               d."pedidoMedicoUrl",
             i.id AS "informeId", i.diagnostico AS "informeCuerpo",
               i.microscopia AS "informeMicroscopia", i.macroscopia AS "informeMacroscopia", i.estado AS "informeEstado",

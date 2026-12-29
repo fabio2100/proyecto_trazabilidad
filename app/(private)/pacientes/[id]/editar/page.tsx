@@ -21,6 +21,7 @@ const mapPatientToFormData = (patient: Patient): PatientFormData => {
     tipoMicroscopia: patient.tipoMicroscopia ?? '',
     biopsiasPrevias: patient.biopsiasPrevias,
     estudioPrevioFecha: patient.estudioPrevioFecha ?? '',
+    notas: patient.notas ?? '',
     diagnostico: patient.diagnostico,
   };
 };

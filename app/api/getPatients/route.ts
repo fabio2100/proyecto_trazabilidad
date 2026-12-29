@@ -12,12 +12,12 @@ interface DiagnosisRow {
   biopsasPrevias: boolean;
   estudioPrevioFecha: string | null;
   created_at: Date;
-  diagnosis: string;
-  material: string;
+  diagnosis: string | null;
+  material: string | null;
   patientId: string;
   patientNombre: string | null;
   patientApellido: string | null;
-  profesionalSolicitante: string;
+  profesionalSolicitante: string | null;
   sampleCode: string | null;
   hasInforme: boolean;
   hasBorrador: boolean;

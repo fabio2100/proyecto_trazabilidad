@@ -42,3 +42,15 @@ export const validateSelect = (value: string, fieldName: string): string => {
   }
   return '';
 };
+
+export const alphanumericRegex = /^[A-Za-zÁÉÍÓÚáéíóúÑñ0-9' ]*$/;
+
+export const validateAlphanumericField = (value: string, fieldName: string): string => {
+  if (!value.trim()) {
+    return `${fieldName} es requerido`;
+  }
+  if (!alphanumericRegex.test(value)) {
+    return `${fieldName} solo puede contener letras, números, espacios y acentos`;
+  }
+  return '';
+};

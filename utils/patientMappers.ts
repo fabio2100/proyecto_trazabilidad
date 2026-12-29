@@ -19,6 +19,7 @@ export const mapPatientFormDataToCreateDto = (
       data.biopsiasPrevias === 'Si'
         ? data.estudioPrevioFecha
         : '',
+    notas: data.notas,
     diagnostico: data.diagnostico,
   };
 };

@@ -28,9 +28,10 @@ interface DiagnosisData {
   patientTelefono: string | null;
   patientFechaNacimiento: string | null;
   creatorName: string | null;
-  diagnosis: string;
-  material: string;
-  profesionalSolicitante: string;
+  diagnosis: string | null;
+  notas: string | null;
+  material: string | null;
+  profesionalSolicitante: string | null;
   biopsasPrevias: boolean;
   createdAt: string;
   notasTecnicoId: string | null;
@@ -285,6 +286,9 @@ export default function InformesByDiagnosisPage() {
                 <Typography variant="body2"><strong>Estudio:</strong> {diagnosisData.diagnosis}</Typography>
                 <Typography variant="body2"><strong>Material:</strong> {diagnosisData.material}</Typography>
                 <Typography variant="body2"><strong>Profesional solicitante:</strong> {diagnosisData.profesionalSolicitante}</Typography>
+                {diagnosisData.notas && (
+                  <Typography variant="body2" sx={{ whiteSpace: 'pre-line' }}><strong>Notas:</strong> {diagnosisData.notas}</Typography>
+                )}
                 <Typography variant="body2"><strong>Creado por:</strong> {diagnosisData.creatorName ?? 'No disponible'}</Typography>
                 <Typography variant="body2"><strong>Biopsias previas:</strong> {diagnosisData.biopsasPrevias ? 'Sí' : 'No'}</Typography>
                 <Typography variant="body2"><strong>Fecha:</strong> {new Date(diagnosisData.createdAt).toLocaleString()}</Typography>

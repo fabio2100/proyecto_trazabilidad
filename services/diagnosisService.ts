@@ -7,12 +7,12 @@ export interface DiagnosisRecord {
   biopsasPrevias: boolean;              // ¿Hay biopsias previas?
   estudioPrevioFecha: string | null;    // Fecha del estudio previo, si aplica
   created_at: string;                   // Fecha de creación (ISO string)
-  diagnosis: string;                    // Descripción del diagnóstico
-  material: string;                     // Material analizado
+  diagnosis: string | null;                    // Descripción del diagnóstico
+  material: string | null;                     // Material analizado
   patientId: string;                    // DNI del paciente
   patientNombre: string | null;
   patientApellido: string | null;
-  profesionalSolicitante: string;       // Profesional que solicitó
+  profesionalSolicitante: string | null;       // Profesional que solicitó
   sampleCode: string | null;            // Código de muestra asignado al diagnóstico
   hasInforme: boolean;                  // ¿Existe un informe finalizado?
   hasBorrador: boolean;                 // ¿Existe un informe en borrador con contenido?

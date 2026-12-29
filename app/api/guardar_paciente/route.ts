@@ -15,9 +15,11 @@ interface GuardarPacienteBody {
   fechaNacimiento: string;
   email: string;
   telefono?: string;
-  diagnostico: string;
-  material: string;
-  profesionalSolicitante: string;
+  notas?: string;
+  diagnostico?: string;
+  material?: string;
+  profesionalSolicitante?: string;
+  obraSocialFamas?: string;
   tipoMicroscopia: string;
   biopsiasPrevias: string;
   estudioPrevioFecha?: string;
@@ -206,9 +208,11 @@ export async function POST(request: NextRequest) {
     fechaNacimiento,
     email,
     telefono,
+    notas,
     diagnostico,
     material,
     profesionalSolicitante,
+    obraSocialFamas,
     tipoMicroscopia,
     biopsiasPrevias,
     estudioPrevioFecha,
@@ -222,8 +226,6 @@ export async function POST(request: NextRequest) {
     !apellido ||
     !fechaNacimiento ||
     !email ||
-    !material ||
-    !profesionalSolicitante ||
     !tipoMicroscopia ||
     !biopsiasPrevias
   ) {
@@ -480,21 +482,26 @@ export async function POST(request: NextRequest) {
          "biopsasPrevias",
          "estudioPrevioFecha",
          "pedidoMedicoUrl",
-         desdecusfic
+         desdecusfic,
+         notas,
+         "obraSocialFamas"
        )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
       [
         diagnosisId,
         sampleCode,
         dni,
         creatorUserId,
-        diagnostico ?? '',
-        material,
-        profesionalSolicitante,
+        // Los campos opcionales sin contenido se guardan como NULL.
+        diagnostico?.trim() || null,
+        material?.trim() || null,
+        profesionalSolicitante?.trim() || null,
         biopsiasPreviasBool,
         estudioPrevioFechaValue,
         pedidoMedicoUrl,
         desdeCusfic === true,
+        notas?.trim() || null,
+        obraSocialFamas?.trim() || null,
       ],
     );
 

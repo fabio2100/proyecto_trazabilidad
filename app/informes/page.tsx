@@ -25,9 +25,9 @@ interface DiagnosisData {
   patientTelefono: string | null;
   patientFechaNacimiento: string | null;
   creatorName: string | null;
-  diagnosis: string;
-  material: string;
-  profesionalSolicitante: string;
+  diagnosis: string | null;
+  material: string | null;
+  profesionalSolicitante: string | null;
   biopsasPrevias: boolean;
   createdAt: string;
   notasTecnicoId: string | null;

@@ -7,9 +7,9 @@ import { useAuth } from '@/hooks/useAuth';
 interface DiagnosisData {
   id: string;
   patientId: string;
-  diagnosis: string;
-  material: string;
-  profesionalSolicitante: string;
+  diagnosis: string | null;
+  material: string | null;
+  profesionalSolicitante: string | null;
   biopsasPrevias: boolean;
   createdAt: string;
 }

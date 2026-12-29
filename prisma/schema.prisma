@@ -61,13 +61,15 @@ model Diagnosis {
   sampleCode              String?  @unique
   patientId               String
   userId                  String?
-  diagnosis               String
-  material                String
-  profesionalSolicitante String
+  diagnosis               String?
+  material                String?
+  profesionalSolicitante String?
+  obraSocialFamas         String?
   biopsasPrevias          Boolean
   estudioPrevioFecha      DateTime?
   pedidoMedicoUrl         String?
   desdecusfic             Boolean  @default(false)
+  notas                   String?  @db.Text
   createdAt               DateTime @default(now())
   eliminado               Boolean  @default(false)
 

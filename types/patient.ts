@@ -12,6 +12,7 @@ export interface Patient {
   tipoMicroscopia?: string;
   biopsiasPrevias: string;
   estudioPrevioFecha?: string | null;
+  notas?: string;
   diagnostico: string;
 }
 
@@ -28,6 +29,7 @@ export interface PatientFormData {
   tipoMicroscopia: string;
   biopsiasPrevias: string;
   estudioPrevioFecha: string;
+  notas: string;
   diagnostico: string;
 }
 
@@ -44,5 +46,6 @@ export const initialPatientFormData: PatientFormData = {
   tipoMicroscopia: '',
   biopsiasPrevias: '',
   estudioPrevioFecha: '',
+  notas: '',
   diagnostico: '',
 };
