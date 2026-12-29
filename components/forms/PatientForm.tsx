@@ -1308,7 +1308,7 @@ export default function PatientForm({
               <Button
                 variant="outlined"
                 component="label"
-                disabled={isFormLocked || uploadingPedidoMedico || removingPedidoMedico}
+                disabled={uploadingPedidoMedico || removingPedidoMedico}
               >
                 {uploadingPedidoMedico ? 'Subiendo...' : 'Subir pedido médico'}
                 <input
