@@ -21,6 +21,7 @@ model Users {
   validated Boolean  @default(true)
   createdAt DateTime @default(now())
   perfilId  Int      @default(1)
+  firma     String?
   informes  Informes[]
   notasTecnico NotasDelTecnico[]
   auditoria Auditoria[]

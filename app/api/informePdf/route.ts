@@ -22,6 +22,8 @@ interface InformeJoinRow {
   informeCreatedAt: Date | null;
   informeUserId: string | null;
   informeCreatorName: string | null;
+  informeCreatorFirma: string | null;
+  informeEstado: 'BORRADOR' | 'FINALIZADO' | null;
   diagnosisId: string;
   diagnosisCreatorName: string | null;
   notas: string | null;
@@ -225,6 +227,25 @@ async function toPdfBuffer(data: InformeJoinRow, onlyDiagnosis = false) {
     }
   };
 
+  // Firma de quien creó el informe. Si no se puede leer, el informe se genera sin ella.
+  const drawFirma = async (url: string | null) => {
+    if (!url) return;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const image = await pdfDoc.embedPng(await res.arrayBuffer());
+      const width = 200;
+      const height = 50;
+      // Reserva lugar para que la firma no quede separada de sus datos.
+      ensureSpace(height + 45);
+      y -= height;
+      page.drawImage(image, { x: left, y, width, height });
+      y -= 16;
+    } catch (error) {
+      console.error('[pdf] No se pudo incluir la firma:', error);
+    }
+  };
+
   const fechaEstudio = data.estudioPrevioFecha ?? data.diagnosisCreatedAt;
 
   const logo = await loadSvgLogo('logo_microscopia.svg');
@@ -337,8 +358,12 @@ async function toPdfBuffer(data: InformeJoinRow, onlyDiagnosis = false) {
       drawSection('Microscopía', data.informeMicroscopia);
       drawSection('Diagnóstico', data.informeCuerpo);
       y -= 12;
-      drawField('Fecha del informe', formatDateOnly(data.informeCreatedAt));
+      // Solo un informe finalizado lleva la firma.
+      if (data.informeEstado === 'FINALIZADO') {
+        await drawFirma(data.informeCreatorFirma);
+      }
       drawField('Creado por', data.informeCreatorName);
+      drawField('Fecha del informe', formatDateOnly(data.informeCreatedAt));
     }
   }
 
@@ -384,6 +409,8 @@ export async function POST(request: NextRequest) {
           i."createdAt" AS "informeCreatedAt",
           i."userId" AS "informeUserId",
           ui.name AS "informeCreatorName",
+          ui.firma AS "informeCreatorFirma",
+          i.estado AS "informeEstado",
           d.id AS "diagnosisId",
           u.name AS "diagnosisCreatorName",
           d.notas,
@@ -426,6 +453,8 @@ export async function POST(request: NextRequest) {
           i."createdAt" AS "informeCreatedAt",
           i."userId" AS "informeUserId",
           ui.name AS "informeCreatorName",
+          ui.firma AS "informeCreatorFirma",
+          i.estado AS "informeEstado",
           d.id AS "diagnosisId",
           u.name AS "diagnosisCreatorName",
           d.notas,
