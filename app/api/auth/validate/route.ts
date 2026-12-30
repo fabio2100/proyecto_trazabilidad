@@ -11,7 +11,7 @@ interface UserRow {
   perfilTipo: string | null;
 }
 
-// The middleware validates the session cookie before this handler runs.
+// The proxy validates the session cookie before this handler runs.
 // If the request reaches here, the token is valid — just decode and return userId.
 export async function GET(request: NextRequest) {
   const token = request.cookies.get('session')?.value;

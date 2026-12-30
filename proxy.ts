@@ -17,7 +17,7 @@ function isPublicPath(pathname: string): boolean {
   return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + '/') || pathname.startsWith(p + '?'));
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (isPublicPath(pathname)) {
@@ -65,7 +65,7 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     /*
-     * Aplica el middleware a todas las rutas excepto archivos estáticos de Next.js
+     * Aplica el proxy a todas las rutas excepto archivos estáticos de Next.js
      */
     '/((?!_next/static|_next/image|favicon.ico).*)',
   ],
