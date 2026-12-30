@@ -4,10 +4,4 @@
 * Bajo: Fix warning The "middleware" file convention is deprecated. Please use "proxy" instead. 
 * bajo: Agregar fechas informes, agregar ordenar la tabla, paginación
 * Bajo: Ver tiempo de validez de cookie y sesion
-* En informe mostrar campos con informacion solamente
-tecnico e informe
-* En informe, biopsia previa y observaciones no debe ser visible
-* En informe, fecha y nombre de informante debe estar al final. 
-* Permitir subir firmas ? 
 * Permisos superadmin
-* Agregar notas en diagnóstico
